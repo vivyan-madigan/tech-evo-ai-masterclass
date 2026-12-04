@@ -94,6 +94,7 @@ async function runLoop(prompt: string): Promise<void> {
 
     const output = await toolCall();
     record({ role: "user", content: output });
+    console.log(output.length > 300 ? output.slice(0, 300) + "..." : output);
   }
 }
 
