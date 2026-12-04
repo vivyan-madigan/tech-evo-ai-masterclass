@@ -74,4 +74,6 @@ Test 1: passed.
 - Unknown tool throws its own message (`unknown tool: search`). The built-in one ("tool is not a function") tells the model nothing.
 - The model fixed invalid JSON on its own, so that case was tested with a faked reply.
 
+Test 2: passed. Agent kept running, answer said the file doesn't exist, log has the `ENOENT` error as a tool result.
+
 ## Questions
