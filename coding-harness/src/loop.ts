@@ -49,9 +49,16 @@ function extractToolCall(text: string): (() => Promise<string>) | null {
   for (const line of text.split("\n")) {
     const match = line.trim().match(/^tool:\s*(\w+)\((.*)\)$/);
     if (!match) continue;
-    const tool = tools[match[1]!]!;
-    const input = JSON.parse(match[2]!);
-    return async () => `tool_result(${JSON.stringify(await tool(input))})`;
+    return async () => {
+      try {
+        const tool = tools[match[1]!];
+        if (!tool) throw new Error(`unknown tool: ${match[1]}`);
+        const input = JSON.parse(match[2]!);
+        return `tool_result(${JSON.stringify(await tool(input))})`;
+      } catch (error) {
+        return `tool_result(${JSON.stringify(`error: ${(error as Error).message}`)})`;
+      }
+    };
   }
   return null;
 }

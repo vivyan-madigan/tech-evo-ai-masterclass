@@ -57,6 +57,21 @@ Gone. It only lived in the `conversation` array in memory. `readFile` threw (lin
 - The model copies its own history. One badly formatted tool call, and later replies copy it.
 - Provider Relace sometimes returns `content: null` with the answer only in `reasoning` (3 of 6 replays). Skipped with `provider: { ignore: ["Relace"] }`.
 
-Next: rerun Test 1. Then one log file per session, and print tool results in the terminal.
+- Tool results print in the terminal, cut at 300 chars. The log keeps the full text.
+- The model sometimes writes a fake tool result after its tool call. The harness ignores it and runs the real tool.
+
+Test 1: passed.
+
+### Step 2: Failures as feedback
+
+| Failure | Threw at |
+|---|---|
+| Tool throws (missing file) | `tool(input)` |
+| Unknown tool | `tools[name]` is undefined, so calling it throws |
+| Invalid JSON args | `JSON.parse` |
+
+- All three are in `extractToolCall`. One `try`/`catch` there turns any of them into `tool_result("error: ...")`.
+- Unknown tool throws its own message (`unknown tool: search`). The built-in one ("tool is not a function") tells the model nothing.
+- The model fixed invalid JSON on its own, so that case was tested with a faked reply.
 
 ## Questions
