@@ -1,6 +1,7 @@
-import { exec } from "node:child_process";
+import { exec, execSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { version } from "node:os";
 import { dirname } from "node:path";
 
 interface Message {
@@ -63,6 +64,15 @@ function extractToolCall(text: string): (() => Promise<string>) | null {
   return null;
 }
 
+function isGitRepo(): boolean {
+  try {
+    execSync("git rev-parse --is-inside-work-tree", { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const systemPrompt = `You are a coding assistant operating inside a coding agent harness. Help users inspect files, run commands, and modify code.
 <tools>
 - read: Read a file's contents. Arguments: { "path": string }.
@@ -78,6 +88,12 @@ Use compact single-line JSON with double quotes. After you receive a tool_result
 <cwd>
 ${process.cwd().replace(/\\/g, "/")}
 </cwd>
+
+<environment>
+Date: ${new Date().toDateString()}
+Operating system: ${version()}
+Git repository: ${isGitRepo() ? "yes" : "no"}
+</environment>
 `;
 
 const conversation: Message[] = [];

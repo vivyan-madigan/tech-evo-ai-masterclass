@@ -76,4 +76,17 @@ Test 1: passed.
 
 Test 2: passed. Agent kept running, answer said the file doesn't exist, log has the `ENOENT` error as a tool result.
 
+## Part 3
+
+### Environment in the system prompt
+
+- The system prompt is ours: the `systemPrompt` string in `loop.ts`, sent as the first message. OpenRouter adds nothing.
+- Added an `<environment>` block with date, OS and git status, filled in at startup.
+- Date: `new Date().toDateString()`, local time.
+- OS: `version()` from `node:os`, e.g. `Windows 11 Enterprise`.
+- Git: `git rev-parse --is-inside-work-tree`. Works in subfolders too, unlike checking for `.git`.
+- Values are fixed at startup. A session past midnight keeps the old date.
+
+Test: `What is the date today, and which operating system do I use?` answered with no tool call.
+
 ## Questions
