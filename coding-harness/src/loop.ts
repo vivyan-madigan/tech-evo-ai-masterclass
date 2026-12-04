@@ -1,4 +1,5 @@
 import { exec } from "node:child_process";
+import { appendFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
@@ -17,6 +18,7 @@ async function sendMessages(conversation: Message[]) {
     body: JSON.stringify({
       model: "deepseek/deepseek-v4-flash",
       max_tokens: 4000,
+      provider: { ignore: ["Relace"] },
       messages: conversation,
     }),
   });
@@ -71,20 +73,27 @@ ${process.cwd().replace(/\\/g, "/")}
 </cwd>
 `;
 
-const conversation: Message[] = [{ role: "system", content: systemPrompt }];
+const conversation: Message[] = [];
+
+function record(message: Message) {
+  conversation.push(message);
+  appendFileSync("session.jsonl", JSON.stringify(message) + "\n");
+}
+
+record({ role: "system", content: systemPrompt });
 
 async function runLoop(prompt: string): Promise<void> {
-  conversation.push({ role: "user", content: prompt });
+  record({ role: "user", content: prompt });
   while (true) {
     const reply = await sendMessages(conversation);
-    conversation.push({ role: "assistant", content: reply });
+    record({ role: "assistant", content: reply });
     console.log(reply)
 
     const toolCall = extractToolCall(reply);
     if (toolCall === null) break;
 
     const output = await toolCall();
-    conversation.push({ role: "user", content: output });
+    record({ role: "user", content: output });
   }
 }
 
